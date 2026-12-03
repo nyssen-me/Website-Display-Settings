@@ -387,8 +387,8 @@ html[data-wds-theme="greyscale"] {
 /* Display modes */
 .wds-dialog .wds-modes {
     display: grid;
-    /* Two columns, or one when space is tight or text is large */
-    grid-template-columns: repeat(auto-fill, minmax(10em, 1fr));
+    /* One column, so every mode name fits on one line */
+    grid-template-columns: minmax(0, 1fr);
     grid-gap: 0.5em;
     gap: 0.5em;
 }
