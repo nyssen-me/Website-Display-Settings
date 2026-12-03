@@ -238,6 +238,15 @@
         ui.sizeLabel = dialog.querySelector('[data-wds-text-size-label]');
         ui.status = dialog.querySelector('[data-wds-status]');
 
+        // Live region for screen readers only. It tells them the new text
+        // size, which sighted users can already see next to the buttons.
+        // It sits inside the dialog, because the rest of the page is hidden
+        // from assistive technology while the dialog is open.
+        ui.srStatus = document.createElement('span');
+        ui.srStatus.className = 'wds-sr';
+        ui.srStatus.setAttribute('role', 'status');
+        dialog.appendChild(ui.srStatus);
+
         ui.themeInputs.forEach(function (input) {
             input.addEventListener('change', function () {
                 if (!input.checked) return;
@@ -304,14 +313,14 @@
         saved['text-size'] = TEXT_SIZES[index];
         save();
         apply();
-        announce(labelText(ui.sizeLabel) + ' ' + TEXT_SIZES[index] + '%');
+        announce(labelText(ui.sizeLabel) + ' ' + TEXT_SIZES[index] + '%', ui.srStatus);
     }
 
     function reset() {
         saved = {};
         save();
         apply();
-        announce(ui.text.reset);
+        announce(ui.text.reset, ui.status);
     }
 
     function syncControls(settings) {
@@ -379,11 +388,15 @@
         return source.textContent.replace(/\s+/g, ' ').trim();
     }
 
-    function announce(message) {
-        if (!ui.status) return;
-        // Clear first so the same message is announced again if repeated
-        ui.status.textContent = '';
-        window.setTimeout(function () { ui.status.textContent = message; }, 100);
+    // Sends a message to one live region and clears the other, so an old
+    // message never lingers after a newer one.
+    function announce(message, region) {
+        [ui.status, ui.srStatus].forEach(function (element) {
+            if (element) element.textContent = '';
+        });
+        if (!region) return;
+        // Cleared first, so the same message is announced again if repeated
+        window.setTimeout(function () { region.textContent = message; }, 100);
     }
 
     /* ------------------------------------------------------------------
@@ -400,7 +413,7 @@
 
         ui.backdrop.hidden = false;
         ui.dialog.hidden = false;
-        root.classList.add('wds-is-open');
+        root.setAttribute('data-wds-dialog-open', '');
 
         toArray(document.body.children).forEach(function (element) {
             if (element === ui.dialog || element === ui.backdrop || element.hasAttribute('aria-hidden')) return;
@@ -420,7 +433,7 @@
 
         ui.dialog.hidden = true;
         ui.backdrop.hidden = true;
-        root.classList.remove('wds-is-open');
+        root.removeAttribute('data-wds-dialog-open');
 
         hiddenSiblings.forEach(function (element) { element.removeAttribute('aria-hidden'); });
         hiddenSiblings = [];
