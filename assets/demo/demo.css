@@ -173,6 +173,7 @@ main:focus { outline: none; }
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
+    gap: 1rem;
     min-height: 4.5rem;
     padding-top: 0.75rem;
     padding-bottom: 0.75rem;
