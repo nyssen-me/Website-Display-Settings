@@ -437,7 +437,9 @@ Website-Display-Settings/
 ├── README.md                      This file
 ├── USER-GUIDE.md                  Documentation for visitors
 ├── index.html                     Demo and example implementation
-├── favicon.ico
+├── favicon.ico                    Favicon for older browsers (16, 32 and 48 px)
+├── favicon.svg                    Favicon for modern browsers
+├── apple-touch-icon.png           Home screen icon for iPhone and iPad
 └── assets/
     ├── css/
     │   └── display-settings.css   The tool's styles       ← copy to your site
