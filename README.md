@@ -1,6 +1,6 @@
 # Website Display Settings
 
-A lightweight, customisable tool that lets visitors change how a website looks: dark or high-contrast colours, larger text, more spacing and a set of reading and visual aids.
+A lightweight tool that lets visitors change how a website looks: dark or high-contrast colours, larger text, more spacing and a set of reading and visual aids. Site owners can restyle it with CSS and switch off any feature they don't need.
 
 It has no dependencies, makes no network requests and keeps every setting on the visitor's own device. It is fully keyboard accessible and works with screen readers.
 
