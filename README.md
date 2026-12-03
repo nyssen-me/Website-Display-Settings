@@ -4,7 +4,7 @@ A lightweight tool that lets visitors change how a website looks: dark or high-c
 
 It has no dependencies, makes no network requests and keeps every setting on the visitor's own device. It is fully keyboard accessible and works with screen readers.
 
-See [index.html](index.html) for a working demo, and [USER-GUIDE.md](USER-GUIDE.md) for documentation you can give to visitors.
+Try the [live demo](https://nyssen.me/tools/website-display-settings/). Its source, [index.html](index.html), is a complete example to copy from, and [USER-GUIDE.md](USER-GUIDE.md) is documentation you can give to visitors.
 
 ## Contents
 
