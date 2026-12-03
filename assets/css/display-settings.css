@@ -1,0 +1,809 @@
+/* ==========================================================================
+   Website Display Settings
+
+   1. Design tokens (change these to restyle the tool)
+   2. Open button
+   3. Dialog
+   4. Controls
+   5. Aids applied to the whole page
+   6. Reading mask
+   7. Forced colours (Windows High Contrast) and print
+
+   Display modes and text size are NOT applied here: the tool sets
+   data-wds-theme and --wds-text-scale on <html>, and your site's own CSS
+   responds to them. See README.md.
+   ========================================================================== */
+
+/* ---------- 1. Design tokens ---------- */
+
+:root {
+    /* Base size of the tool. If your site sets html { font-size: 62.5% },
+       set this to 1.6rem. Everything in the tool is sized in em from it. */
+    --wds-font-size: 1rem;
+    --wds-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+    --wds-bg: #f6f5f2;
+    --wds-surface: #ffffff;
+    --wds-surface-2: #efede8;
+    --wds-text: #16161d;
+    --wds-muted: #55555f;
+    --wds-border: #d9d6cf;
+    --wds-border-strong: #8a8794;
+    --wds-accent: #3d3dc8;
+    --wds-accent-text: #ffffff;
+    --wds-focus: #3d3dc8;
+    /* Clear by default so visitors can see their changes. Set a colour,
+       such as rgba(22, 22, 29, 0.25), to dim the page behind the dialog. */
+    --wds-backdrop: transparent;
+    --wds-shadow: 0 4px 8px rgba(20, 20, 30, 0.08), 0 24px 48px rgba(20, 20, 30, 0.18);
+    --wds-radius: 2px;
+    --wds-panel-width: 26em;
+    --wds-z-index: 2147483000;
+
+    /* Page-wide aids */
+    --wds-link-bg: #ffe14d;
+    --wds-link-text: #000000;
+    --wds-focus-ring: #000000;
+    --wds-focus-halo: #ffffff;
+    --wds-mask-colour: rgba(0, 0, 0, 0.6);
+    --wds-mask-band: 5em;
+    --wds-mask-edge: transparent;
+}
+
+html[data-wds-theme="dark"] {
+    --wds-bg: #121218;
+    --wds-surface: #1c1c25;
+    --wds-surface-2: #262632;
+    --wds-text: #f2f1ee;
+    --wds-muted: #b4b3bd;
+    --wds-border: #34343f;
+    --wds-border-strong: #7c7b88;
+    --wds-accent: #a5a5ff;
+    --wds-accent-text: #121218;
+    --wds-focus: #a5a5ff;
+    --wds-shadow: 0 4px 8px rgba(0, 0, 0, 0.3), 0 24px 48px rgba(0, 0, 0, 0.5);
+    --wds-mask-colour: rgba(0, 0, 0, 0.7);
+    --wds-focus-ring: #ffffff;
+    --wds-focus-halo: #000000;
+}
+
+html[data-wds-theme="high-contrast-light"] {
+    --wds-bg: #ffffff;
+    --wds-surface: #ffffff;
+    --wds-surface-2: #ececec;
+    --wds-text: #000000;
+    --wds-muted: #000000;
+    --wds-border: #000000;
+    --wds-border-strong: #000000;
+    --wds-accent: #000000;
+    --wds-accent-text: #ffffff;
+    --wds-focus: #000000;
+    --wds-shadow: none;
+    --wds-mask-colour: rgba(0, 0, 0, 0.8);
+    --wds-mask-edge: #000000;
+}
+
+html[data-wds-theme="high-contrast-dark"] {
+    --wds-bg: #000000;
+    --wds-surface: #000000;
+    --wds-surface-2: #262626;
+    --wds-text: #ffffff;
+    --wds-muted: #ffffff;
+    --wds-border: #ffffff;
+    --wds-border-strong: #ffffff;
+    --wds-accent: #ffe14d;
+    --wds-accent-text: #000000;
+    --wds-focus: #ffe14d;
+    --wds-shadow: none;
+    --wds-mask-colour: rgba(0, 0, 0, 0.85);
+    --wds-mask-edge: #ffe14d;
+    --wds-focus-ring: #ffffff;
+    --wds-focus-halo: #000000;
+}
+
+/* Greyscale removes colour from the whole page, the tool included */
+html[data-wds-theme="greyscale"] {
+    -webkit-filter: grayscale(100%);
+    filter: grayscale(100%);
+}
+
+/* ---------- Shared ---------- */
+
+.wds-sr {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0 0 0 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+.wds-toggle,
+.wds-dialog,
+.wds-dialog *,
+.wds-dialog *::before,
+.wds-dialog *::after {
+    box-sizing: border-box;
+}
+
+.wds-toggle svg,
+.wds-dialog svg {
+    flex-shrink: 0;
+    width: 1.25em;
+    height: 1.25em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ---------- 2. Open button ---------- */
+
+.wds-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75em;
+    margin: 0;
+    padding: 0.5em 1em;
+    border: 1px solid var(--wds-border-strong);
+    border-radius: 999px;
+    background: var(--wds-surface);
+    color: var(--wds-text);
+    font-family: var(--wds-font);
+    font-size: var(--wds-font-size);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: normal;
+    text-transform: none;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+.wds-toggle svg + span { margin-left: 0.5em; }
+.wds-toggle:hover { background: var(--wds-surface-2); color: var(--wds-text); }
+
+/* Marker shown when any setting differs from the default. The same
+   settings are listed in the button's accessible description. */
+.wds-toggle[data-wds-active]::after {
+    content: "";
+    position: absolute;
+    top: -0.2em;
+    right: -0.2em;
+    width: 0.875em;
+    height: 0.875em;
+    border: 2px solid var(--wds-surface);
+    border-radius: 50%;
+    background: var(--wds-accent);
+}
+
+/* ---------- 3. Dialog ---------- */
+
+.wds-backdrop[hidden],
+.wds-dialog[hidden] {
+    display: none !important;
+}
+
+.wds-backdrop {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: var(--wds-z-index);
+    background: var(--wds-backdrop);
+}
+
+.wds-dialog {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: calc(var(--wds-z-index) + 1);
+    display: flex;
+    flex-direction: column;
+    width: var(--wds-panel-width);
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-left: 1px solid var(--wds-border-strong);
+    background: var(--wds-bg);
+    color: var(--wds-text);
+    box-shadow: var(--wds-shadow);
+    font-family: var(--wds-font);
+    font-size: var(--wds-font-size);
+    font-weight: 400;
+    line-height: 1.5;
+    text-align: left;
+    -webkit-font-smoothing: antialiased;
+}
+
+.wds-dialog:focus { outline: none; }
+
+/* Reset common site styles inside the dialog */
+.wds-dialog h2,
+.wds-dialog p,
+.wds-dialog fieldset,
+.wds-dialog legend {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+.wds-dialog button,
+.wds-dialog input,
+.wds-dialog label {
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+    color: inherit;
+}
+
+.wds-dialog__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1em 1.25em;
+    border-bottom: 1px solid var(--wds-border);
+    background: var(--wds-surface);
+}
+
+.wds-dialog .wds-dialog__title {
+    margin-right: 1em;
+    font-size: 1.25em;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.wds-dialog__body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 1em 1.25em;
+}
+
+.wds-dialog .wds-dialog__intro {
+    margin-bottom: 1em;
+    color: var(--wds-muted);
+    font-size: 0.9375em;
+}
+
+.wds-dialog__footer {
+    padding: 1em 1.25em;
+    border-top: 1px solid var(--wds-border);
+    background: var(--wds-surface);
+}
+
+.wds-dialog .wds-status {
+    margin-top: 0.5em;
+    color: var(--wds-muted);
+    font-size: 0.875em;
+}
+
+.wds-dialog .wds-status:empty { display: none; }
+
+/* ---------- 4. Controls ---------- */
+
+/* Buttons */
+.wds-dialog .wds-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    height: auto;
+    min-height: 2.75em;
+    margin: 0;
+    padding: 0.5em 1em;
+    border: 1px solid var(--wds-border-strong);
+    border-radius: 999px;
+    background: var(--wds-surface);
+    color: var(--wds-text);
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    box-shadow: none;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+.wds-dialog .wds-btn:hover { background: var(--wds-surface-2); }
+.wds-dialog .wds-btn svg + span { margin-left: 0.5em; }
+.wds-dialog .wds-btn--block { width: 100%; }
+
+.wds-dialog .wds-btn--icon {
+    width: 2.75em;
+    padding: 0;
+}
+
+.wds-dialog .wds-btn[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.wds-dialog .wds-btn[aria-disabled="true"]:hover { background: var(--wds-surface); }
+
+/* Focus. :focus-visible where supported, :focus in older browsers. */
+.wds-toggle:focus,
+.wds-dialog .wds-btn:focus,
+.wds-dialog input:focus + .wds-mode__card,
+.wds-dialog input:focus ~ .wds-switch__track {
+    outline: 3px solid var(--wds-focus);
+    outline-offset: 2px;
+}
+
+.wds-toggle:focus:not(:focus-visible),
+.wds-dialog .wds-btn:focus:not(:focus-visible),
+.wds-dialog input:focus:not(:focus-visible) + .wds-mode__card,
+.wds-dialog input:focus:not(:focus-visible) ~ .wds-switch__track {
+    outline: none;
+}
+
+/* Groups */
+.wds-dialog .wds-group {
+    display: block;
+    width: 100%;
+    margin-bottom: 1em;
+    padding: 1em 1.125em;
+    border: 1px solid var(--wds-border);
+    border-radius: var(--wds-radius);
+    background: var(--wds-surface);
+}
+
+.wds-dialog .wds-group:last-child { margin-bottom: 0; }
+
+/* Floated so the legend sits inside the box in every browser */
+.wds-dialog .wds-group__title {
+    float: left;
+    width: 100%;
+    margin-bottom: 0.75em;
+    font-size: 1em;
+    font-weight: 700;
+}
+
+.wds-dialog .wds-group__title + * { clear: both; }
+
+/* Display modes */
+.wds-dialog .wds-modes {
+    display: grid;
+    /* Two columns, or one when space is tight or text is large */
+    grid-template-columns: repeat(auto-fill, minmax(10em, 1fr));
+    grid-gap: 0.5em;
+    gap: 0.5em;
+}
+
+.wds-dialog .wds-mode {
+    position: relative;
+    display: block;
+    margin: 0;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.wds-dialog .wds-mode input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.wds-dialog .wds-mode__card {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    min-height: 3em;
+    padding: 0.375em 0.75em 0.375em 0.375em;
+    border: 1px solid var(--wds-border-strong);
+    border-radius: 999px;
+    background: var(--wds-surface);
+    line-height: 1.2;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.wds-dialog .wds-mode:hover .wds-mode__card { background: var(--wds-surface-2); }
+
+.wds-dialog .wds-mode input:checked + .wds-mode__card {
+    border-color: var(--wds-text);
+    background: var(--wds-text);
+    color: var(--wds-bg);
+}
+
+/* Tick, so the choice isn't shown by colour alone */
+.wds-dialog .wds-mode input:checked + .wds-mode__card::after {
+    content: "";
+    flex-shrink: 0;
+    width: 0.375em;
+    height: 0.75em;
+    margin: -0.25em 0.25em 0 0.5em;
+    border: solid currentColor;
+    border-width: 0 0.15em 0.15em 0;
+    transform: rotate(45deg);
+}
+
+.wds-dialog .wds-mode__name {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-left: 0.5em;
+}
+
+/* Small preview of each mode */
+.wds-dialog .wds-swatch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2.25em;
+    height: 2.25em;
+    border: 1px solid #8a8794;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #16161d;
+    font-weight: 700;
+    font-size: 0.875em;
+    line-height: 1;
+}
+
+.wds-dialog .wds-swatch--dark { background: #1c1c25; color: #f2f1ee; border-color: #7c7b88; }
+.wds-dialog .wds-swatch--high-contrast-light { background: #ffffff; color: #000000; border: 2px solid #000000; }
+.wds-dialog .wds-swatch--high-contrast-dark { background: #000000; color: #ffe14d; border: 2px solid #ffffff; }
+.wds-dialog .wds-swatch--greyscale { background: #8a8a8a; background: linear-gradient(135deg, #e6e6e6 0%, #e6e6e6 50%, #4d4d4d 50%, #4d4d4d 100%); color: #000000; }
+
+/* Text size stepper */
+.wds-dialog .wds-stepper {
+    display: flex;
+    margin-bottom: 0.5em;
+    padding-bottom: 0.75em;
+    border-bottom: 1px solid var(--wds-border);
+    align-items: center;
+    justify-content: space-between;
+}
+
+.wds-dialog .wds-stepper__label { font-weight: 700; }
+
+.wds-dialog .wds-stepper__controls {
+    display: flex;
+    align-items: center;
+}
+
+.wds-dialog .wds-stepper__value {
+    min-width: 4em;
+    text-align: center;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Switches (checkboxes) */
+.wds-dialog .wds-switches { margin: 0 -0.5em; }
+
+.wds-dialog .wds-stepper:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.wds-dialog .wds-switch {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "label track" "hint track";
+    align-items: center;
+    -webkit-column-gap: 1em;
+    column-gap: 1em;
+    grid-column-gap: 1em;
+    padding: 0.5em;
+    border-radius: var(--wds-radius);
+}
+
+.wds-dialog .wds-switch:hover { background: var(--wds-surface-2); }
+
+.wds-dialog .wds-switch label {
+    grid-area: label;
+    display: block;
+    margin: 0;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Makes the whole row clickable */
+.wds-dialog .wds-switch label::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+}
+
+.wds-dialog .wds-switch__hint {
+    grid-area: hint;
+    color: var(--wds-muted);
+    font-size: 0.875em;
+}
+
+.wds-dialog .wds-switch input {
+    grid-area: track;
+    position: relative;
+    z-index: 1;
+    width: 2.75em;
+    height: 1.625em;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.wds-dialog .wds-switch__track {
+    grid-area: track;
+    position: relative;
+    width: 2.75em;
+    height: 1.625em;
+    border: 1px solid var(--wds-border-strong);
+    border-radius: 999px;
+    background: var(--wds-surface-2);
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+.wds-dialog .wds-switch__track::after {
+    content: "";
+    position: absolute;
+    top: 0.1875em;
+    left: 0.1875em;
+    width: 1.125em;
+    height: 1.125em;
+    border-radius: 50%;
+    background: var(--wds-muted);
+    transition: transform 0.15s, background-color 0.15s;
+}
+
+.wds-dialog .wds-switch input:checked ~ .wds-switch__track {
+    border-color: var(--wds-text);
+    background: var(--wds-text);
+}
+
+.wds-dialog .wds-switch input:checked ~ .wds-switch__track::after {
+    background: var(--wds-bg);
+    transform: translateX(1.125em);
+}
+
+/* ---------- 5. Aids applied to the whole page ---------- */
+
+/* Bold text */
+html[data-wds-bold-text] body,
+html[data-wds-bold-text] body * {
+    font-weight: 700 !important;
+}
+
+/* Text spacing: the values from WCAG 1.4.12 Text Spacing */
+html[data-wds-text-spacing] body * {
+    line-height: 1.5 !important;
+    letter-spacing: 0.12em !important;
+    word-spacing: 0.16em !important;
+}
+
+html[data-wds-text-spacing] body p {
+    margin-bottom: 2em !important;
+}
+
+/* Left-align text: no justified or centred text (start-aligned in
+   right-to-left languages) */
+html[data-wds-left-align] body *:not(button):not(input):not(select):not(textarea) {
+    text-align: start !important;
+    -moz-text-align-last: auto !important;
+    text-align-last: auto !important;
+}
+
+/* Large cursor, about three times the usual size */
+html[data-wds-large-cursor],
+html[data-wds-large-cursor] * {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M5 3v36l9.5-8.5L21 45l7-3-6.4-14.2H34z' fill='%23000' stroke='%23fff' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") 5 3, auto !important;
+}
+
+html[data-wds-large-cursor] a[href],
+html[data-wds-large-cursor] a[href] *,
+html[data-wds-large-cursor] button,
+html[data-wds-large-cursor] button *,
+html[data-wds-large-cursor] label,
+html[data-wds-large-cursor] select,
+html[data-wds-large-cursor] summary,
+html[data-wds-large-cursor] [role="button"],
+html[data-wds-large-cursor] input[type="checkbox"],
+html[data-wds-large-cursor] input[type="radio"],
+html[data-wds-large-cursor] input[type="submit"],
+html[data-wds-large-cursor] input[type="button"],
+html[data-wds-large-cursor] input[type="reset"],
+html[data-wds-large-cursor] .wds-backdrop {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M17 24V7a3.5 3.5 0 0 1 7 0v12.5a3.5 3.5 0 0 1 7 .5v1a3.5 3.5 0 0 1 6.5 1.5v1.5a3.5 3.5 0 0 1 6.5 1.8V34c0 6.5-4.5 11-11 11h-5c-4 0-6.6-1.7-8.7-4.7L7.6 30a3.5 3.5 0 0 1 5.4-4.4z' fill='%23fff' stroke='%23000' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") 20 3, pointer !important;
+}
+
+html[data-wds-large-cursor] input:not([type]),
+html[data-wds-large-cursor] input[type="text"],
+html[data-wds-large-cursor] input[type="email"],
+html[data-wds-large-cursor] input[type="search"],
+html[data-wds-large-cursor] input[type="tel"],
+html[data-wds-large-cursor] input[type="url"],
+html[data-wds-large-cursor] input[type="password"],
+html[data-wds-large-cursor] input[type="number"],
+html[data-wds-large-cursor] textarea,
+html[data-wds-large-cursor] [contenteditable="true"] {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M16 5h16M24 5v38M16 43h16' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M16 5h16M24 5v38M16 43h16' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") 24 24, text !important;
+}
+
+/* Highlight links */
+html[data-wds-highlight-links] a[href] {
+    background: var(--wds-link-bg) !important;
+    color: var(--wds-link-text) !important;
+    text-decoration: underline !important;
+    -webkit-text-decoration-thickness: 2px !important;
+    text-decoration-thickness: 2px !important;
+    text-underline-offset: 0.15em;
+}
+
+html[data-wds-highlight-links] a[href] * {
+    color: inherit !important;
+}
+
+/* Hide images. The alt text is inserted by the script. */
+html[data-wds-hide-images] body img,
+html[data-wds-hide-images] body svg[role="img"] {
+    display: none !important;
+}
+
+.wds-alt-text { display: none; }
+
+html[data-wds-hide-images] .wds-alt-text {
+    display: inline-block;
+    max-width: 100%;
+    margin: 0.25em 0;
+    padding: 0.375em 0.625em;
+    border: 2px dashed currentColor;
+    border-radius: var(--wds-radius);
+    font-style: italic;
+    overflow-wrap: break-word;
+}
+
+html[data-wds-hide-images] .wds-alt-text__label {
+    font-style: normal;
+    font-weight: 700;
+}
+
+/* Focus outline: thick and two-toned, so it shows on light and dark
+   backgrounds. Keyboard focus only, where the browser can tell. */
+html[data-wds-focus-outline] *:focus {
+    outline: 3px solid var(--wds-focus-ring) !important;
+    outline-offset: 2px !important;
+    box-shadow: 0 0 0 2px var(--wds-focus-halo), 0 0 0 7px var(--wds-focus-halo) !important;
+}
+
+html[data-wds-focus-outline] *:focus:not(:focus-visible) {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+html[data-wds-focus-outline] .wds-dialog:focus {
+    outline: none !important;
+    box-shadow: var(--wds-shadow) !important;
+}
+
+/* The dialog's own controls draw focus on a sibling element */
+html[data-wds-focus-outline] .wds-dialog input:focus + .wds-mode__card,
+html[data-wds-focus-outline] .wds-dialog input:focus ~ .wds-switch__track {
+    outline: 3px solid var(--wds-focus-ring) !important;
+    outline-offset: 2px !important;
+    box-shadow: 0 0 0 2px var(--wds-focus-halo), 0 0 0 7px var(--wds-focus-halo) !important;
+}
+
+html[data-wds-focus-outline] .wds-dialog input:focus:not(:focus-visible) + .wds-mode__card,
+html[data-wds-focus-outline] .wds-dialog input:focus:not(:focus-visible) ~ .wds-switch__track {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* Stop animations: animations jump to their end state, transitions are
+   instant and scrolling doesn't glide */
+html[data-wds-stop-animations],
+html[data-wds-stop-animations] *,
+html[data-wds-stop-animations] *::before,
+html[data-wds-stop-animations] *::after {
+    -webkit-animation-duration: 0.001ms !important;
+    animation-duration: 0.001ms !important;
+    -webkit-animation-delay: 0s !important;
+    animation-delay: 0s !important;
+    -webkit-animation-iteration-count: 1 !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+}
+
+/* ---------- 6. Reading mask ---------- */
+
+.wds-mask {
+    --wds-mask-y: 40vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 0;
+    z-index: calc(var(--wds-z-index) - 1);
+    font-size: var(--wds-font-size);
+    pointer-events: none;
+    forced-color-adjust: none;
+}
+
+.wds-mask__top,
+.wds-mask__bottom {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    background: var(--wds-mask-colour);
+    pointer-events: none;
+    will-change: transform;
+}
+
+.wds-mask__top {
+    border-bottom: 2px solid var(--wds-mask-edge);
+    transform: translateY(calc(var(--wds-mask-y) - 100vh - var(--wds-mask-band) / 2));
+}
+
+.wds-mask__bottom {
+    border-top: 2px solid var(--wds-mask-edge);
+    transform: translateY(calc(var(--wds-mask-y) + var(--wds-mask-band) / 2));
+}
+
+/* ---------- 7. Forced colours and print ---------- */
+
+@media (forced-colors: active) {
+    .wds-toggle[data-wds-active]::after {
+        forced-color-adjust: none;
+        background: CanvasText;
+        border-color: Canvas;
+    }
+
+    .wds-dialog .wds-mode input:checked + .wds-mode__card {
+        border: 3px solid Highlight;
+    }
+
+    .wds-dialog .wds-swatch { forced-color-adjust: none; }
+
+    .wds-dialog .wds-switch__track,
+    .wds-dialog .wds-switch__track::after {
+        forced-color-adjust: none;
+        border-color: CanvasText;
+    }
+
+    .wds-dialog .wds-switch__track { background: Canvas; }
+    .wds-dialog .wds-switch__track::after { background: CanvasText; }
+    .wds-dialog .wds-switch input:checked ~ .wds-switch__track { background: Highlight; border-color: Highlight; }
+    .wds-dialog .wds-switch input:checked ~ .wds-switch__track::after { background: HighlightText; }
+    .wds-dialog .wds-btn[aria-disabled="true"] { color: GrayText; border-color: GrayText; }
+}
+
+@media print {
+    .wds-toggle,
+    .wds-backdrop,
+    .wds-dialog,
+    .wds-mask {
+        display: none !important;
+    }
+}

@@ -1,0 +1,390 @@
+/* ==========================================================================
+   Demo page styles
+
+   This file also shows how a site responds to Website Display Settings:
+   1. Colour variables, with a value for each display mode
+   2. Text size: the root font size is multiplied by --wds-text-scale,
+      and all other sizes are in rem or em
+   ========================================================================== */
+
+/* ---------- 1. Colour variables for each display mode ---------- */
+
+/* Light (also the base for greyscale, which the tool desaturates) */
+:root {
+    --site-bg: #f6f5f2;
+    --site-surface: #ffffff;
+    --site-surface-2: #efede8;
+    --site-text: #16161d;
+    --site-muted: #55555f;
+    --site-border: #d9d6cf;
+    --site-link: #3d3dc8;
+    --site-accent: #3d3dc8;
+    --site-accent-text: #ffffff;
+    --site-focus: #3d3dc8;
+    color-scheme: light;
+}
+
+html[data-wds-theme="dark"] {
+    --site-bg: #121218;
+    --site-surface: #1c1c25;
+    --site-surface-2: #262632;
+    --site-text: #f2f1ee;
+    --site-muted: #b4b3bd;
+    --site-border: #34343f;
+    --site-link: #a5a5ff;
+    --site-accent: #a5a5ff;
+    --site-accent-text: #121218;
+    --site-focus: #a5a5ff;
+    color-scheme: dark;
+}
+
+html[data-wds-theme="high-contrast-light"] {
+    --site-bg: #ffffff;
+    --site-surface: #ffffff;
+    --site-surface-2: #ffffff;
+    --site-text: #000000;
+    --site-muted: #000000;
+    --site-border: #000000;
+    --site-link: #00008b;
+    --site-accent: #000000;
+    --site-accent-text: #ffffff;
+    --site-focus: #000000;
+    color-scheme: light;
+}
+
+html[data-wds-theme="high-contrast-dark"] {
+    --site-bg: #000000;
+    --site-surface: #000000;
+    --site-surface-2: #000000;
+    --site-text: #ffffff;
+    --site-muted: #ffffff;
+    --site-border: #ffffff;
+    --site-link: #ffe14d;
+    --site-accent: #ffe14d;
+    --site-accent-text: #000000;
+    --site-focus: #ffe14d;
+    color-scheme: dark;
+}
+
+/* ---------- 2. Text size ---------- */
+
+html {
+    font-size: calc(100% * var(--wds-text-scale, 1));
+}
+
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--site-bg);
+    color: var(--site-text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+    margin: 0 0 0.5em;
+    line-height: 1.25;
+}
+
+h1 { font-size: 2.5rem; letter-spacing: -0.02em; }
+h2 { font-size: 1.75rem; }
+h3 { margin-top: 2rem; font-size: 1.25rem; }
+
+p,
+ul,
+ol,
+figure,
+blockquote {
+    margin: 0 0 1rem;
+}
+
+a {
+    color: var(--site-link);
+    text-underline-offset: 0.15em;
+}
+
+a:hover { text-decoration-thickness: 2px; }
+
+:focus {
+    outline: 3px solid var(--site-focus);
+    outline-offset: 2px;
+}
+
+:focus:not(:focus-visible) { outline: none; }
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+code {
+    padding: 0.1em 0.3em;
+    border-radius: 2px;
+    background: var(--site-surface-2);
+    font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace;
+    font-size: 0.875em;
+    overflow-wrap: anywhere;
+}
+
+.container {
+    width: 100%;
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+@media (min-width: 48em) {
+    .container { padding: 0 2rem; }
+}
+
+.skip-link {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 10;
+    padding: 0.5rem 1rem;
+    background: var(--site-surface);
+    color: var(--site-text);
+    transform: translateY(-200%);
+}
+
+.skip-link:focus { transform: none; }
+
+main:focus { outline: none; }
+
+/* ---------- Header and footer ---------- */
+
+.site-header {
+    border-bottom: 1px solid var(--site-border);
+    background: var(--site-surface);
+}
+
+.site-header__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 4.5rem;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+}
+
+.site-name {
+    margin: 0 1rem 0 0;
+    font-weight: 700;
+    font-size: 1.125rem;
+}
+
+.site-footer {
+    margin-top: 3rem;
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--site-border);
+    color: var(--site-muted);
+    font-size: 0.875rem;
+}
+
+.site-footer p { margin: 0; }
+
+/* ---------- Hero ---------- */
+
+.hero {
+    padding: 3rem 0 2rem;
+}
+
+.lead {
+    max-width: 42rem;
+    color: var(--site-muted);
+    font-size: 1.25rem;
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.25rem;
+    border: 1px solid var(--site-accent);
+    border-radius: 999px;
+    background: var(--site-accent);
+    color: var(--site-accent-text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.button:hover { filter: brightness(1.1); }
+
+/* ---------- Content ---------- */
+
+.content {
+    display: grid;
+    grid-gap: 2rem;
+    gap: 2rem;
+}
+
+@media (min-width: 60em) {
+    .content { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+}
+
+.sample,
+.info {
+    padding: 1.5rem;
+    border: 1px solid var(--site-border);
+    border-radius: 2px;
+    background: var(--site-surface);
+}
+
+@media (min-width: 48em) {
+    .sample { padding: 2rem 2.5rem; }
+}
+
+.info { align-self: start; }
+.info h2 { font-size: 1.375rem; }
+.info h2 + * { margin-top: 0.75rem; }
+.info p + h2 { margin-top: 2rem; }
+
+.sample__note {
+    padding: 0.75rem 1rem;
+    border-left: 4px solid var(--site-accent);
+    background: var(--site-surface-2);
+}
+
+.justified { text-align: justify; }
+.centred { text-align: center; }
+
+.figure img {
+    display: block;
+    border-radius: 2px;
+}
+
+.figure figcaption {
+    margin-top: 0.5rem;
+    color: var(--site-muted);
+    font-size: 0.875rem;
+}
+
+.divider { margin: 1.5rem 0 0.5rem; }
+.divider img { display: block; }
+
+blockquote {
+    padding: 0.25rem 0 0.25rem 1.25rem;
+    border-left: 4px solid var(--site-border);
+    font-size: 1.125rem;
+}
+
+blockquote footer {
+    color: var(--site-muted);
+    font-size: 0.875rem;
+}
+
+.table-wrap { overflow-x: auto; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+caption {
+    margin-bottom: 0.5rem;
+    color: var(--site-muted);
+    text-align: left;
+}
+
+th,
+td {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--site-border);
+    text-align: left;
+    vertical-align: top;
+}
+
+thead th { border-bottom-width: 2px; }
+
+/* ---------- Form ---------- */
+
+.form {
+    display: grid;
+    grid-gap: 0.5rem;
+    gap: 0.5rem;
+    max-width: 28rem;
+}
+
+.form label { font-weight: 600; }
+
+.form input[type="text"],
+.form input[type="email"] {
+    width: 100%;
+    min-height: 2.75rem;
+    margin-bottom: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--site-muted);
+    border-radius: 2px;
+    background: var(--site-surface);
+    color: var(--site-text);
+    font: inherit;
+}
+
+.form .checkbox {
+    display: flex;
+    align-items: center;
+    margin: 0 0 0.75rem;
+}
+
+.form .checkbox input {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0 0.5rem 0 0;
+}
+
+.form .button { justify-self: start; }
+
+/* ---------- Animation ---------- */
+
+.live-dot {
+    display: inline-block;
+    width: 0.625rem;
+    height: 0.625rem;
+    margin-right: 0.25rem;
+    border-radius: 50%;
+    background: var(--site-accent);
+    vertical-align: 0.05em;
+    animation: demo-pulse 1.6s ease-in-out infinite;
+}
+
+.progress {
+    position: relative;
+    height: 0.75rem;
+    overflow: hidden;
+    border: 1px solid var(--site-border);
+    border-radius: 999px;
+    background: var(--site-surface-2);
+}
+
+.progress span {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 30%;
+    border-radius: 999px;
+    background: var(--site-accent);
+    animation: demo-slide 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes demo-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
+}
+
+@keyframes demo-slide {
+    from { transform: translateX(0); }
+    to { transform: translateX(233%); }
+}
