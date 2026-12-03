@@ -433,6 +433,7 @@ The tool itself is built to WCAG 2.2 Level AA, with attention to:
 
 ```
 Website-Display-Settings/
+├── LICENSE                        MIT Licence
 ├── README.md                      This file
 ├── USER-GUIDE.md                  Documentation for visitors
 ├── index.html                     Demo and example implementation
@@ -450,4 +451,6 @@ Website-Display-Settings/
 
 ## Licence
 
-Free to use.
+Free to use, under the [MIT Licence](LICENSE): you can use, copy, change and share it, including in commercial projects, as long as you keep the copyright notice. This covers everything in this repository, including the demo photo.
+
+`normalize.min.css` is by Nicolas Gallagher and Jonathan Neal, also under the MIT Licence.
