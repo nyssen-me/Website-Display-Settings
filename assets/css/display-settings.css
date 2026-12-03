@@ -175,6 +175,15 @@ html[data-wds-theme="greyscale"] {
 .wds-toggle svg + span { margin-left: 0.5em; }
 .wds-toggle:hover { background: var(--wds-surface-2); color: var(--wds-text); }
 
+/* Shown as "on" while the dialog is open. The script sets
+   data-wds-dialog-open on <html>, so you can style anything else too. */
+html[data-wds-dialog-open] .wds-toggle,
+html[data-wds-dialog-open] .wds-toggle:hover {
+    border-color: var(--wds-accent);
+    background: var(--wds-accent);
+    color: var(--wds-accent-text);
+}
+
 /* Marker shown when any setting differs from the default. The same
    settings are listed in the button's accessible description. */
 .wds-toggle[data-wds-active]::after {
@@ -783,6 +792,13 @@ html[data-wds-stop-animations] *::after {
         forced-color-adjust: none;
         background: CanvasText;
         border-color: Canvas;
+    }
+
+    html[data-wds-dialog-open] .wds-toggle {
+        forced-color-adjust: none;
+        border-color: Highlight;
+        background: Highlight;
+        color: HighlightText;
     }
 
     .wds-dialog .wds-mode input:checked + .wds-mode__card {

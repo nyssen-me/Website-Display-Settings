@@ -312,7 +312,7 @@ The script runs in the `<head>`, reads the saved settings and writes them to `<h
 | `--wds-text-scale` (inline style) | `1` to `2` |
 | `data-wds-bold-text`, `data-wds-text-spacing`, `data-wds-left-align`, `data-wds-large-cursor`, `data-wds-highlight-links`, `data-wds-hide-images`, `data-wds-reading-mask`, `data-wds-focus-outline`, `data-wds-stop-animations` | Present when on |
 
-Once the page has loaded, it wires up the dialog. Hide images and the reading mask also need a little JavaScript: the first inserts alt text next to images (including images added to the page later), the second moves the mask with the pointer, touch or focus, at most once per animation frame.
+Once the page has loaded, it wires up the dialog. While the dialog is open, `<html>` also has a `data-wds-dialog-open` attribute. The open button uses it to show as "on", and you can use it to style anything else on the page, such as `html[data-wds-dialog-open] .my-button { … }`. Hide images and the reading mask also need a little JavaScript: the first inserts alt text next to images (including images added to the page later), the second moves the mask with the pointer, touch or focus, at most once per animation frame.
 
 Settings are stored under the `wds-settings` key, for example `{"v":1,"theme":"dark","text-size":150}`. Only the visitor's own choices are saved, so anything they haven't changed keeps following the device. If storage is blocked, as in some private browsing modes, the settings still work but aren't remembered.
 
